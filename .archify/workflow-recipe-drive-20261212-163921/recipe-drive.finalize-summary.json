@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/user/Work/.archify/workflow-recipe-drive-20261212-163921/candidate.json",
+    "sha256": "42a38d5460130478df1802005086c9103da41178d8a3b672c77915d46480859c",
+    "bytes": 4591
+  },
+  "artifact": {
+    "path": "/home/user/Work/.archify/workflow-recipe-drive-20261212-163921/recipe-drive.html",
+    "sha256": "ed1ce7f878c5e1f8551836fe5e249924d67b5f2ece54cfaea6632d594a413ada",
+    "bytes": 971561
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/user/Work/.archify/workflow-recipe-drive-20261212-163921/recipe-drive.finalize.json",
+    "summaryReceipt": "/home/user/Work/.archify/workflow-recipe-drive-20261212-163921/recipe-drive.finalize-summary.json",
+    "browserCheckReceipt": "/home/user/Work/.archify/workflow-recipe-drive-20261212-163921/recipe-drive.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4166,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

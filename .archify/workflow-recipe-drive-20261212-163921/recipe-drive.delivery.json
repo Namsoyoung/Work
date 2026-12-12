@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "2a5e2d05-c891-4b2e-b2f3-27eded8b8991",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "/home/user/Work/.archify/workflow-recipe-drive-20261212-163921/candidate.json",
+  "output": "/home/user/Work/.archify/workflow-recipe-drive-20261212-163921/recipe-drive.html",
+  "specification": {
+    "sha256": "42a38d5460130478df1802005086c9103da41178d8a3b672c77915d46480859c",
+    "bytes": 4591
+  },
+  "artifact": {
+    "sha256": "ed1ce7f878c5e1f8551836fe5e249924d67b5f2ece54cfaea6632d594a413ada",
+    "bytes": 971561
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "ขั้นตอนรวมไฟล์สูตรและ Cost ของ 3 ร้านไว้ใน Google Drive",
+    "locale": "th",
+    "quality_profile": "showcase",
+    "output": ".archify/workflow-recipe-drive-20261212-163921/recipe-drive.html",
+    "legend": { "mode": "hidden" }
+  },
+  "lanes": [
+    { "id": "owner", "label": "เจ้าของร้าน" },
+    { "id": "staff", "label": "พนักงานแต่ละร้าน" },
+    { "id": "drive", "label": "Google Drive" },
+    { "id": "claude", "label": "Claude" }
+  ],
+  "phases": [
+    { "id": "prep", "label": "1. เตรียมโฟลเดอร์", "fromCol": 0, "toCol": 2 },
+    { "id": "collect", "label": "2. รวบรวมไฟล์", "fromCol": 3, "toCol": 4, "variant": "emphasis" },
+    { "id": "merge", "label": "3. รวมเป็นชีตกลาง", "fromCol": 5, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["create", "share", "line", "upload", "convert", "master", "review"],
+  "nodes": [
+    { "id": "create", "lane": "owner", "col": 0, "type": "backend", "label": "สร้างโฟลเดอร์กลาง", "sublabel": "3 ร้าน x 3 หมวด", "tag": "เสร็จแล้ว" },
+    { "id": "share", "lane": "owner", "col": 1, "type": "security", "label": "แชร์ + ตั้งชื่อร้านที่ 3", "sublabel": "สิทธิ์ผู้แก้ไข" },
+    { "id": "line", "lane": "owner", "col": 2, "type": "frontend", "label": "ส่งข้อความ LINE", "sublabel": "ลิงก์ + วิธีอัปโหลด" },
+    { "id": "upload", "lane": "staff", "col": 3, "type": "external", "label": "อัปโหลดไฟล์จากคอม", "sublabel": "ตั้งชื่อ ร้าน_ประเภท_เมนู" },
+    { "id": "convert", "lane": "staff", "col": 4, "type": "external", "label": "เปิดด้วย Google ชีต", "sublabel": "แปลงไฟล์ Excel" },
+    { "id": "folders", "lane": "drive", "col": 3, "type": "database", "label": "โฟลเดอร์ร้าน", "sublabel": "อาหาร / ค็อกเทล / Cost" },
+    { "id": "pending", "lane": "drive", "col": 4, "type": "database", "label": "รอจัดเข้าที่", "sublabel": "ไฟล์ที่ยังไม่แน่ใจ" },
+    { "id": "master", "lane": "claude", "col": 5, "type": "cloud", "label": "ชีตต้นทุนกลาง", "sublabel": "ราคาวัตถุดิบชุดเดียว", "tag": "หาสูตรซ้ำ + ราคาไม่ตรง" },
+    { "id": "review", "lane": "owner", "col": 5, "type": "backend", "label": "ตรวจและใช้งาน", "sublabel": "แก้บน Drive เท่านั้น" }
+  ],
+  "edges": [
+    { "id": "e1", "from": "create", "to": "share" },
+    { "id": "e2", "from": "share", "to": "line" },
+    { "id": "e3", "from": "line", "to": "upload", "label": "ทุกคนทุกร้าน", "variant": "emphasis" },
+    { "id": "e4", "from": "upload", "to": "folders", "label": "รู้ว่าของร้านไหน", "role": "branch" },
+    { "id": "e5", "from": "upload", "to": "pending", "label": "ไม่แน่ใจ", "variant": "dashed", "role": "branch" },
+    { "id": "e6", "from": "upload", "to": "convert", "label": "ไฟล์ Excel" },
+    { "id": "e7", "from": "pending", "to": "folders", "label": "เจ้าของร้านจัดเข้าที่", "variant": "dashed", "role": "return" },
+    { "id": "e8", "from": "convert", "to": "master", "label": "ไฟล์ครบ แจ้ง Claude", "variant": "emphasis" },
+    { "id": "e9", "from": "master", "to": "review", "label": "ส่งให้ตรวจ", "variant": "emphasis" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "กติกาหลังจากนี้", "items": ["แก้สูตรและ Cost บน Drive เท่านั้น", "ไม่เก็บไฟล์สำรองในเครื่องตัวเอง", "ห้ามลบไฟล์ของคนอื่น"] },
+    { "dot": "rose", "title": "ยังต้องทำ", "items": ["แชร์โฟลเดอร์ให้พนักงาน", "เปลี่ยนชื่อ ร้านที่ 3", "ย้าย Cost Cocktail และ Cost เข้าโฟลเดอร์"] }
+  ]
+}

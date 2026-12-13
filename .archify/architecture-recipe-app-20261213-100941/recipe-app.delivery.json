@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "248999e7-b10f-466d-9f5c-157873e53aeb",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/home/user/Work/.archify/architecture-recipe-app-20261213-100941/candidate.json",
+  "output": "/home/user/Work/.archify/architecture-recipe-app-20261213-100941/recipe-app.html",
+  "specification": {
+    "sha256": "114b0ca119b1997599827fa68c41a959aa08262c7131e29387c73d5b689803e3",
+    "bytes": 4509
+  },
+  "artifact": {
+    "sha256": "938f982fd5a19b20dbe5cefced00a7c8e0d44533de44b14b9068c8ef46a63142",
+    "bytes": 968231
+  }
+}

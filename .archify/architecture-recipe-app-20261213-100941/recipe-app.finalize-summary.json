@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/user/Work/.archify/architecture-recipe-app-20261213-100941/candidate.json",
+    "sha256": "e9e77b146e8b097c201009a269d1ec9b6b3a16684a3b2a2f3c18dae39d12c4cc",
+    "bytes": 3803
+  },
+  "artifact": {
+    "path": "/home/user/Work/.archify/architecture-recipe-app-20261213-100941/recipe-app.html",
+    "sha256": "20084535b9fb578832189a98eeb5ce650b27c3cf9380c1e01776bfdc7b7dbff1",
+    "bytes": 971763
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/user/Work/.archify/architecture-recipe-app-20261213-100941/recipe-app.finalize.json",
+    "summaryReceipt": "/home/user/Work/.archify/architecture-recipe-app-20261213-100941/recipe-app.finalize-summary.json",
+    "browserCheckReceipt": "/home/user/Work/.archify/architecture-recipe-app-20261213-100941/recipe-app.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3480,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

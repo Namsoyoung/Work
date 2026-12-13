@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "เว็บแอปสูตรและต้นทุน ทำงานอย่างไร",
+    "locale": "th",
+    "quality_profile": "showcase",
+    "output": ".archify/architecture-recipe-app-20261213-100941/recipe-app.html",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "staff",
+      "type": "external",
+      "label": "พนักงานแต่ละสาขา",
+      "sublabel": "มือถือ / คอม"
+    },
+    {
+      "id": "owner",
+      "type": "external",
+      "label": "เจ้าของร้าน",
+      "sublabel": "เห็นทุกสาขา"
+    },
+    {
+      "id": "webapp",
+      "type": "frontend",
+      "label": "เว็บแอป",
+      "sublabel": "ลิงก์เดียวกันทุกคน"
+    },
+    {
+      "id": "login",
+      "type": "security",
+      "label": "เข้าระบบ",
+      "sublabel": "ชื่อผู้ใช้ + PIN",
+      "tag": "ผิด 5 ครั้ง ล็อก 15 นาที"
+    },
+    {
+      "id": "server",
+      "type": "backend",
+      "label": "Google Apps Script",
+      "sublabel": "ทำงานด้วยสิทธิ์เจ้าของร้าน",
+      "tag": "ตรวจสิทธิ์ตามสาขา"
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "ชีตฐานข้อมูล",
+      "sublabel": "วัตถุดิบ / เมนู / ผู้ใช้"
+    },
+    {
+      "id": "folders",
+      "type": "database",
+      "label": "โฟลเดอร์สาขา",
+      "sublabel": "ไฟล์เก่า + รูปเมนู"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Google Drive ของเจ้าของร้าน (ไม่แชร์ให้ใคร)",
+      "wraps": [
+        "db",
+        "folders"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "ด่านตรวจสิทธิ์",
+      "wraps": [
+        "login",
+        "server"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "staff-open",
+      "from": "staff",
+      "to": "webapp",
+      "label": "เปิดลิงก์",
+      "variant": "emphasis"
+    },
+    {
+      "id": "owner-open",
+      "from": "owner",
+      "to": "webapp",
+      "label": "เปิดลิงก์",
+      "variant": "emphasis"
+    },
+    {
+      "id": "sign-in",
+      "from": "webapp",
+      "to": "login",
+      "label": "ชื่อผู้ใช้ + PIN",
+      "variant": "security"
+    },
+    {
+      "id": "pass",
+      "from": "login",
+      "to": "server",
+      "label": "ผ่าน"
+    },
+    {
+      "id": "rw-db",
+      "from": "server",
+      "to": "db",
+      "label": "อ่าน/เขียน เฉพาะสาขาที่มีสิทธิ์"
+    },
+    {
+      "id": "store-files",
+      "from": "server",
+      "to": "folders",
+      "label": "เก็บไฟล์ + รูป"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "พนักงานทำอะไรได้",
+      "items": [
+        "เพิ่ม แก้ ลบ เมนูและวัตถุดิบของสาขาตัวเอง",
+        "อัปโหลดไฟล์เก่าจากคอม",
+        "มองไม่เห็นข้อมูลสาขาอื่น"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "เจ้าของร้านเห็นอะไรเพิ่ม",
+      "items": [
+        "เพิ่มพนักงานและกำหนด PIN ในแท็บ \"ผู้ใช้\" ของชีตฐานข้อมูล",
+        "สรุปทุกสาขา และเมนูที่ต้นทุนเกินเป้า",
+        "ถังขยะ กู้คืนของที่ถูกลบ",
+        "ประวัติว่าใครแก้อะไรเมื่อไหร่"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "ความปลอดภัย",
+      "items": [
+        "ไม่ต้องแชร์ไฟล์ Drive ให้พนักงาน",
+        "ปิดบัญชีพนักงานในชีต มีผลทันที"
+      ]
+    }
+  ]
+}

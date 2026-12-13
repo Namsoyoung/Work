@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สูตรและต้นทุน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f5f2; --card: #ffffff; --ink: #1f2328; --muted: #6b6f76; --line: #e4e2dd;
+    --accent: #1f7a5a; --accent-ink: #ffffff; --accent-soft: #e6f2ec;
+    --warn: #b45309; --warn-soft: #fdf1e2; --bad: #b42318; --bad-soft: #fdecea; --ok: #1f7a5a;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Noto Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif;
+         background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.5; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .hidden { display: none !important; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
+
+  /* เข้าสู่ระบบ */
+  .login { max-width: 360px; margin: 12vh auto 0; background: var(--card); border: 1px solid var(--line);
+           border-radius: var(--radius); padding: 28px 24px; }
+  .login h1 { font-size: 22px; margin: 0 0 4px; }
+  .login p { margin: 0 0 20px; color: var(--muted); }
+
+  /* ส่วนหัว */
+  header { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+  .bar { max-width: 980px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .bar h1 { font-size: 17px; margin: 0; flex: 1; min-width: 140px; }
+  .who { color: var(--muted); font-size: 13px; }
+  nav.tabs { max-width: 980px; margin: 0 auto; padding: 0 12px; display: flex; gap: 2px; overflow-x: auto; }
+  nav.tabs button { border: 0; background: none; padding: 10px 12px; color: var(--muted); cursor: pointer;
+                    border-bottom: 2px solid transparent; white-space: nowrap; }
+  nav.tabs button.on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+
+  /* ฟอร์ม */
+  label.f { display: block; margin-bottom: 12px; }
+  label.f > span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  input[type=text], input[type=password], input[type=number], input[type=search], select, textarea {
+    width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  textarea { min-height: 110px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row > * { flex: 1; min-width: 120px; }
+  .btn { border: 1px solid var(--line); background: #fff; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  .btn.danger { color: var(--bad); border-color: #f1c4bf; }
+  .btn.small { padding: 4px 10px; font-size: 13px; }
+  .btn:disabled { opacity: .55; cursor: wait; }
+  .btn.block { width: 100%; padding: 11px; }
+  .err { color: var(--bad); font-size: 14px; min-height: 20px; margin-top: 8px; }
+
+  /* รายการ */
+  .toolbar { display: flex; gap: 8px; margin: 16px 0 12px; flex-wrap: wrap; }
+  .toolbar input, .toolbar select { flex: 1; min-width: 140px; }
+  .list { display: grid; gap: 8px; }
+  .item { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px;
+          display: flex; gap: 12px; align-items: center; cursor: pointer; }
+  .item:hover { border-color: #cfccc5; }
+  .item .main { flex: 1; min-width: 0; }
+  .item .title { font-weight: 600; }
+  .item .sub { color: var(--muted); font-size: 13px; }
+  .item .num { text-align: right; white-space: nowrap; }
+  .pct { font-weight: 700; }
+  .pct.ok { color: var(--ok); } .pct.over { color: var(--bad); } .pct.none { color: var(--muted); font-weight: 400; }
+  .badge { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px; margin-left: 6px; vertical-align: 1px; }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .badge.muted { background: #efeee9; color: var(--muted); }
+  .empty { text-align: center; color: var(--muted); padding: 32px 12px; background: var(--card);
+           border: 1px dashed var(--line); border-radius: var(--radius); }
+  h2.sec { font-size: 16px; margin: 22px 0 8px; }
+
+  /* ตาราง */
+  .tablewrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); font-size: 13px; background: #faf9f7; white-space: nowrap; }
+  td.r, th.r { text-align: right; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+
+  /* หน้าต่างแก้ไข */
+  .modal { position: fixed; inset: 0; background: rgba(20,20,20,.38); display: flex; align-items: flex-start;
+           justify-content: center; padding: 24px 12px; overflow-y: auto; z-index: 20; }
+  .sheet { background: var(--card); border-radius: 12px; width: 100%; max-width: 680px; padding: 20px; }
+  .sheet h3 { margin: 0 0 14px; font-size: 18px; }
+  .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+  .actions .spacer { flex: 1; }
+  .lines .line { display: grid; grid-template-columns: 1fr 90px 64px 76px 32px; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .lines .line .u { color: var(--muted); font-size: 13px; }
+  .lines .line .c { text-align: right; font-size: 13px; }
+  .x { border: 0; background: none; color: var(--muted); font-size: 20px; cursor: pointer; line-height: 1; }
+  .costbox { background: #faf9f7; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 10px 0 14px; }
+  .costbox div { display: flex; justify-content: space-between; }
+  .costbox .big { font-weight: 700; font-size: 16px; }
+  .photo { margin-bottom: 12px; }
+  .photo img { max-width: 100%; max-height: 260px; border-radius: 8px; display: block; margin-bottom: 8px; }
+  .hint { color: var(--muted); font-size: 13px; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+  .stat .k { color: var(--muted); font-size: 13px; }
+  .stat .v { font-size: 20px; font-weight: 700; }
+  .stat .d { font-size: 13px; }
+
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #1f2328; color: #fff;
+           padding: 10px 16px; border-radius: 8px; z-index: 30; max-width: 90vw; }
+  .loading { text-align: center; color: var(--muted); padding: 24px; }
+
+  @media (max-width: 560px) {
+    .lines .line { grid-template-columns: 1fr 70px 56px 30px; }
+    .lines .line .c { display: none; }
+    .sheet { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- เข้าสู่ระบบ -->
+<div id="loginView" class="login">
+  <h1>สูตรและต้นทุน</h1>
+  <p>เข้าระบบด้วยชื่อผู้ใช้และ PIN ที่ได้รับจากเจ้าของร้าน</p>
+  <form id="loginForm">
+    <label class="f"><span>ชื่อผู้ใช้</span><input type="text" id="loginUser" autocomplete="username" autocapitalize="off" required></label>
+    <label class="f"><span>PIN</span><input type="password" id="loginPin" inputmode="numeric" autocomplete="current-password" required></label>
+    <button class="btn primary block" id="loginBtn" type="submit">เข้าระบบ</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</div>
+
+<!-- แอป -->
+<div id="appView" class="hidden">
+  <header>
+    <div class="bar">
+      <h1>สูตรและต้นทุน</h1>
+      <select id="branchSel" style="width:auto;min-width:150px"></select>
+      <span class="who" id="who"></span>
+      <button class="btn small" id="logoutBtn">ออกจากระบบ</button>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+  </header>
+  <main class="wrap" id="main"></main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var S = { token: null, boot: null, branch: null, data: null, tab: 'menus', summary: null };
+  var TABS_STAFF = [['menus', 'เมนู'], ['ingredients', 'วัตถุดิบ'], ['files', 'ไฟล์']];
+  var TABS_OWNER = TABS_STAFF.concat([['summary', 'สรุปทุกสาขา'], ['trash', 'ถังขยะ'], ['history', 'ประวัติ']]);
+
+  /* ---------- เรียกเซิร์ฟเวอร์ ---------- */
+  function call(fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return new Promise(function (resolve, reject) {
+      google.script.run
+        .withSuccessHandler(resolve)
+        .withFailureHandler(function (e) {
+          var msg = (e && e.message) || String(e);
+          if (msg.indexOf('SESSION_EXPIRED') >= 0) { sessionExpired(); return; }
+          reject(new Error(msg.replace(/^Exception:\s*/, '')));
+        })[fn].apply(null, args);
+    });
+  }
+  function api(fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return call.apply(null, [fn, S.token].concat(args));
+  }
+
+  /* ---------- ตัวช่วย ---------- */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function money(n, d) {
+    if (n === '' || n === null || n === undefined || isNaN(n)) return '–';
+    return Number(n).toLocaleString('th-TH', { minimumFractionDigits: d === undefined ? 2 : d, maximumFractionDigits: d === undefined ? 2 : d });
+  }
+  function unitCost(n) {
+    if (n === null || n === '' || n === undefined) return '–';
+    return Number(n).toLocaleString('th-TH', { maximumFractionDigits: 4 });
+  }
+  function pct(p) { return p === null || p === undefined ? '–' : (p * 100).toFixed(1) + '%'; }
+  function pctClass(p, target) { return p === null || p === undefined ? 'none' : (p > target ? 'over' : 'ok'); }
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.add('hidden'); }, 2800);
+  }
+  function store(k, v) { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function busy(btn, on) { if (btn) btn.disabled = on; }
+  function branchName(code) {
+    var b = (S.boot.branches || []).filter(function (x) { return x.code === code; })[0];
+    return b ? b.name : code;
+  }
+  function fileToBase64(file) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(String(r.result).split(',')[1]); };
+      r.onerror = function () { reject(new Error('อ่านไฟล์ไม่สำเร็จ')); };
+      r.readAsDataURL(file);
+    });
+  }
+  function resizeImage(file, max) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function () {
+        var s = Math.min(1, max / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/jpeg', 0.82).split(',')[1]);
+      };
+      img.onerror = function () { reject(new Error('เปิดรูปนี้ไม่ได้')); };
+      img.src = url;
+    });
+  }
+  // คำนวณต้นทุนแบบเดียวกับฝั่งเซิร์ฟเวอร์ (ใช้แสดงผลทันทีระหว่างแก้)
+  function computeCost(lines, ingMap, loss, price) {
+    var base = 0, missing = 0;
+    lines.forEach(function (l) {
+      var ing = ingMap[l.ingredientId];
+      var q = Number(l.qty) || 0;
+      if (!ing || ing.unitCost === null || ing.unitCost === '') { if (l.ingredientId) missing++; return; }
+      base += q * Number(ing.unitCost);
+    });
+    var lossCost = base * (Number(loss) || 0);
+    var total = base + lossCost;
+    var p = Number(price) || 0;
+    return { base: base, lossCost: lossCost, total: total, missing: missing,
+             suggested: Math.round(total * S.boot.settings.multiplier), pct: p > 0 ? total / p : null };
+  }
+
+  /* ---------- เข้าสู่ระบบ ---------- */
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = $('loginBtn'); busy(btn, true); $('loginErr').textContent = '';
+    call('api_login', $('loginUser').value, $('loginPin').value).then(function (res) {
+      S.token = res.token; store('tok', res.token);
+      $('loginPin').value = '';
+      start(res.boot);
+    }).catch(function (err) { $('loginErr').textContent = err.message; })
+      .then(function () { busy(btn, false); });
+  });
+
+  $('logoutBtn').addEventListener('click', function () {
+    call('api_logout', S.token).catch(function () {});
+    S.token = null; store('tok', null); store('branch', null);
+    $('appView').classList.add('hidden'); $('loginView').classList.remove('hidden');
+  });
+
+  function sessionExpired() {
+    S.token = null; store('tok', null);
+    closeAllModals();
+    $('appView').classList.add('hidden'); $('loginView').classList.remove('hidden');
+    $('loginErr').textContent = 'หมดเวลาใช้งาน กรุณาเข้าระบบใหม่';
+  }
+
+  function start(boot) {
+    S.boot = boot;
+    $('loginView').classList.add('hidden'); $('appView').classList.remove('hidden');
+    $('who').textContent = boot.user.display + ' · ' + boot.user.role;
+    var sel = $('branchSel');
+    sel.innerHTML = boot.branches.map(function (b) { return '<option value="' + esc(b.code) + '">' + esc(b.name) + '</option>'; }).join('');
+    var saved = load('branch');
+    S.branch = boot.branches.some(function (b) { return b.code === saved; }) ? saved : (boot.branches[0] || {}).code;
+    sel.value = S.branch;
+    sel.disabled = boot.branches.length < 2;
+    var tabs = boot.isOwner ? TABS_OWNER : TABS_STAFF;
+    $('tabs').innerHTML = tabs.map(function (t) { return '<button data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('');
+    S.tab = 'menus';
+    loadBranch();
+  }
+
+  $('branchSel').addEventListener('change', function () {
+    S.branch = this.value; store('branch', S.branch);
+    if (['summary', 'trash', 'history'].indexOf(S.tab) >= 0) S.tab = 'menus';
+    loadBranch();
+  });
+
+  $('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-tab]'); if (!b) return;
+    S.tab = b.getAttribute('data-tab'); render();
+  });
+
+  function loadBranch() {
+    if (!S.branch) { $('main').innerHTML = '<div class="empty">ยังไม่มีสาขาในระบบ ให้เจ้าของร้านเพิ่มในแท็บ "สาขา" ของชีตฐานข้อมูล</div>'; return; }
+    $('main').innerHTML = '<div class="loading">กำลังโหลด…</div>';
+    api('api_listBranch', S.branch).then(function (d) { S.data = d; render(); })
+      .catch(function (err) { $('main').innerHTML = '<div class="empty">' + esc(err.message) + '</div>'; });
+  }
+
+  function render() {
+    $('main').onclick = null;
+    Array.prototype.forEach.call($('tabs').children, function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === S.tab); });
+    var ownerTab = ['summary', 'trash', 'history'].indexOf(S.tab) >= 0;
+    $('branchSel').classList.toggle('hidden', ownerTab);
+    ({ menus: renderMenus, ingredients: renderIngredients, files: renderFiles,
+       summary: renderSummary, trash: renderTrash, history: renderHistory })[S.tab]();
+  }
+
+  /* ---------- เมนู ---------- */
+  function renderMenus() {
+    var d = S.data, target = d.settings.target;
+    var html = '<div class="toolbar">' +
+      '<input type="search" id="menuSearch" placeholder="ค้นหาเมนู">' +
+      '<select id="menuType" style="max-width:160px"><option value="">ทุกประเภท</option>' +
+      S.boot.menuTypes.map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('') + '</select>' +
+      '<button class="btn primary" id="addMenu">+ เพิ่มเมนู</button></div><div class="list" id="menuList"></div>';
+    $('main').innerHTML = html;
+    var draw = function () {
+      var q = $('menuSearch').value.trim().toLowerCase(), ty = $('menuType').value;
+      var ms = d.menus.filter(function (m) { return (!q || m.name.toLowerCase().indexOf(q) >= 0) && (!ty || m.type === ty); });
+      $('menuList').innerHTML = ms.length ? ms.map(function (m) {
+        return '<div class="item" data-id="' + esc(m.id) + '"><div class="main"><div class="title">' + esc(m.name) +
+          (m.missing.length ? '<span class="badge warn">ขาดราคา ' + m.missing.length + '</span>' : '') +
+          (m.price === '' ? '<span class="badge muted">ยังไม่ใส่ราคาขาย</span>' : '') + '</div>' +
+          '<div class="sub">' + esc(m.type) + ' · วัตถุดิบ ' + m.lines.length + ' อย่าง' + (m.hasPhoto ? ' · มีรูป' : '') + '</div></div>' +
+          '<div class="num"><div>ต้นทุน ' + money(m.totalCost) + '</div><div class="sub">ขาย ' + money(m.price, 0) +
+          ' · <span class="pct ' + pctClass(m.costPct, target) + '">' + pct(m.costPct) + '</span></div></div></div>';
+      }).join('') : '<div class="empty">' + (d.menus.length ? 'ไม่พบเมนูที่ค้นหา' : 'ยังไม่มีเมนู กด "+ เพิ่มเมนู" เพื่อเริ่ม') + '</div>';
+    };
+    $('menuSearch').addEventListener('input', draw);
+    $('menuType').addEventListener('change', draw);
+    $('addMenu').addEventListener('click', function () { openMenu(null); });
+    $('menuList').addEventListener('click', function (e) {
+      var it = e.target.closest('.item'); if (!it) return;
+      openMenu(d.menus.filter(function (m) { return m.id === it.getAttribute('data-id'); })[0]);
+    });
+    draw();
+  }
+
+  function openMenu(menu) {
+    var d = S.data;
+    var ingMap = {}; d.ingredients.forEach(function (i) { ingMap[i.id] = i; });
+    var lines = menu ? menu.lines.filter(function (l) { return ingMap[l.ingredientId]; })
+      .map(function (l) { return { ingredientId: l.ingredientId, qty: l.qty }; }) : [{ ingredientId: '', qty: '' }];
+    var dropped = menu ? menu.lines.length - lines.length : 0;
+    var pendingPhoto = null;
+
+    var m = modal(
+      '<h3>' + (menu ? 'แก้ไขเมนู' : 'เพิ่มเมนู') + ' · ' + esc(branchName(S.branch)) + '</h3>' +
+      '<label class="f"><span>ชื่อเมนู</span><input type="text" id="mName" maxlength="100" value="' + esc(menu ? menu.name : '') + '"></label>' +
+      '<div class="row"><label class="f"><span>ประเภท</span><select id="mType">' +
+      S.boot.menuTypes.map(function (t) { return '<option' + (menu && menu.type === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') +
+      '</select></label><label class="f"><span>ราคาขาย (บาท)</span><input type="number" id="mPrice" min="0" step="any" value="' + esc(menu ? menu.price : '') + '"></label>' +
+      '<label class="f"><span>เผื่อเสีย (%)</span><input type="number" id="mLoss" min="0" max="100" step="any" value="' +
+      esc(((menu ? menu.loss : d.settings.loss) * 100).toFixed(1).replace(/\.0$/, '')) + '"></label></div>' +
+      '<div class="hint" style="margin-bottom:6px">วัตถุดิบ (ปริมาณตามหน่วยของวัตถุดิบ)</div>' +
+      (dropped ? '<div class="err">มีวัตถุดิบ ' + dropped + ' รายการที่ถูกลบไปแล้ว จะถูกเอาออกจากสูตรเมื่อบันทึก</div>' : '') +
+      '<div class="lines" id="mLines"></div>' +
+      '<div class="row" style="margin:4px 0 0"><button class="btn small" id="mAddLine" style="flex:0">+ เพิ่มวัตถุดิบในสูตร</button>' +
+      '<button class="btn small" id="mNewIng" style="flex:0">+ วัตถุดิบใหม่</button></div>' +
+      '<div class="costbox" id="mCost"></div>' +
+      '<label class="f"><span>วิธีทำ</span><textarea id="mMethod" maxlength="5000" placeholder="ขั้นตอนการทำ การตกแต่ง แก้วที่ใช้">' + esc(menu ? menu.method : '') + '</textarea></label>' +
+      '<div class="photo"><div class="hint" style="margin-bottom:6px">รูปเมนู</div><div id="mPhoto"></div>' +
+      '<input type="file" id="mPhotoIn" accept="image/*"></div>' +
+      '<div class="err" id="mErr"></div>' +
+      '<div class="actions">' + (menu ? '<button class="btn danger" id="mDel">ลบเมนู</button>' : '') +
+      '<span class="spacer"></span><button class="btn" data-close>ยกเลิก</button><button class="btn primary" id="mSave">บันทึก</button></div>'
+    );
+
+    var ingOptions = function (sel) {
+      return '<option value="">เลือกวัตถุดิบ</option>' + d.ingredients.map(function (i) {
+        return '<option value="' + esc(i.id) + '"' + (i.id === sel ? ' selected' : '') + '>' + esc(i.name) +
+          (i.unitCost === null ? ' (ยังไม่มีราคา)' : '') + '</option>';
+      }).join('');
+    };
+    var drawLines = function () {
+      m.q('#mLines').innerHTML = lines.map(function (l, idx) {
+        var ing = ingMap[l.ingredientId];
+        var c = ing && ing.unitCost !== null && l.qty !== '' ? Number(l.qty) * ing.unitCost : null;
+        return '<div class="line" data-i="' + idx + '"><select data-k="ing">' + ingOptions(l.ingredientId) + '</select>' +
+          '<input type="number" data-k="qty" min="0" step="any" placeholder="ปริมาณ" value="' + esc(l.qty) + '">' +
+          '<span class="u">' + esc(ing ? ing.unit : '') + '</span><span class="c">' + (c === null ? '' : money(c)) + '</span>' +
+          '<button class="x" data-k="rm" title="เอาออก">×</button></div>';
+      }).join('') || '<div class="hint">ยังไม่มีวัตถุดิบในสูตร</div>';
+      drawCost();
+    };
+    var drawCost = function () {
+      var lossPct = Number(m.q('#mLoss').value) / 100;
+      var c = computeCost(lines, ingMap, lossPct, m.q('#mPrice').value);
+      m.q('#mCost').innerHTML =
+        '<div><span>ต้นทุนวัตถุดิบ</span><span>' + money(c.base) + '</span></div>' +
+        '<div><span>เผื่อเสีย</span><span>' + money(c.lossCost) + '</span></div>' +
+        '<div class="big"><span>ต้นทุนรวม</span><span>' + money(c.total) + '</span></div>' +
+        '<div><span>ราคาแนะนำ (×' + S.boot.settings.multiplier + ')</span><span>' + money(c.suggested, 0) + '</span></div>' +
+        '<div><span>% ต้นทุนเทียบราคาขาย</span><span class="pct ' + pctClass(c.pct, d.settings.target) + '">' + pct(c.pct) + '</span></div>' +
+        (c.missing ? '<div class="err">มีวัตถุดิบ ' + c.missing + ' อย่างที่ยังไม่มีราคา ต้นทุนจริงจะสูงกว่านี้</div>' : '');
+    };
+    m.q('#mLines').addEventListener('input', function (e) {
+      var row = e.target.closest('.line'); if (!row) return;
+      var l = lines[Number(row.getAttribute('data-i'))];
+      if (e.target.getAttribute('data-k') === 'qty') { l.qty = e.target.value; drawCost();
+        var ing = ingMap[l.ingredientId]; row.querySelector('.c').textContent = ing && ing.unitCost !== null && l.qty !== '' ? money(Number(l.qty) * ing.unitCost) : ''; }
+    });
+    m.q('#mLines').addEventListener('change', function (e) {
+      var row = e.target.closest('.line'); if (!row) return;
+      if (e.target.getAttribute('data-k') === 'ing') { lines[Number(row.getAttribute('data-i'))].ingredientId = e.target.value; drawLines(); }
+    });
+    m.q('#mLines').addEventListener('click', function (e) {
+      if (e.target.getAttribute('data-k') !== 'rm') return;
+      lines.splice(Number(e.target.closest('.line').getAttribute('data-i')), 1); drawLines();
+    });
+    m.q('#mAddLine').addEventListener('click', function () { lines.push({ ingredientId: '', qty: '' }); drawLines(); });
+    m.q('#mNewIng').addEventListener('click', function () {
+      openIngredient(null, function (newId) {
+        d = S.data; ingMap = {}; d.ingredients.forEach(function (i) { ingMap[i.id] = i; });
+        var empty = lines.filter(function (l) { return !l.ingredientId; })[0];
+        if (empty) empty.ingredientId = newId; else lines.push({ ingredientId: newId, qty: '' });
+        drawLines();
+      });
+    });
+    m.q('#mLoss').addEventListener('input', drawCost);
+    m.q('#mPrice').addEventListener('input', drawCost);
+
+    // รูป
+    var photoBox = m.q('#mPhoto');
+    if (menu && menu.hasPhoto) {
+      photoBox.innerHTML = '<div class="hint">กำลังโหลดรูป…</div>';
+      api('api_getMenuPhoto', menu.id).then(function (p) {
+        photoBox.innerHTML = p ? '<img alt="" src="data:' + esc(p.mimeType) + ';base64,' + p.base64 + '">' : '';
+      }).catch(function () { photoBox.innerHTML = '<div class="hint">โหลดรูปไม่สำเร็จ</div>'; });
+    }
+    m.q('#mPhotoIn').addEventListener('change', function () {
+      var f = this.files[0]; if (!f) return;
+      resizeImage(f, 1280).then(function (b64) {
+        pendingPhoto = b64;
+        photoBox.innerHTML = '<img alt="" src="data:image/jpeg;base64,' + b64 + '"><div class="hint">รูปจะถูกบันทึกเมื่อกดบันทึก</div>';
+      }).catch(function (err) { m.q('#mErr').textContent = err.message; });
+    });
+
+    m.q('#mSave').addEventListener('click', function () {
+      var btn = this; busy(btn, true); m.q('#mErr').textContent = '';
+      var lossVal = m.q('#mLoss').value;
+      var payload = {
+        id: menu ? menu.id : '', branch: S.branch, name: m.q('#mName').value, type: m.q('#mType').value,
+        price: m.q('#mPrice').value, loss: lossVal === '' ? '' : Number(lossVal) / 100, method: m.q('#mMethod').value,
+        lines: lines.filter(function (l) { return l.ingredientId; })
+      };
+      api('api_saveMenu', payload).then(function (res) {
+        S.data = res.data;
+        if (!pendingPhoto) return res;
+        return api('api_setMenuPhoto', res.id, pendingPhoto, 'image/jpeg').then(function () {
+          return api('api_listBranch', S.branch).then(function (dd) { S.data = dd; return res; });
+        });
+      }).then(function () { m.close(); render(); toast('บันทึกเมนูแล้ว'); })
+        .catch(function (err) { m.q('#mErr').textContent = err.message; busy(btn, false); });
+    });
+    if (menu) m.q('#mDel').addEventListener('click', function () {
+      if (!confirm('ลบเมนู "' + menu.name + '" ? (เจ้าของร้านกู้คืนได้จากถังขยะ)')) return;
+      var btn = this; busy(btn, true);
+      api('api_deleteMenu', menu.id).then(function (dd) { S.data = dd; m.close(); render(); toast('ลบเมนูแล้ว'); })
+        .catch(function (err) { m.q('#mErr').textContent = err.message; busy(btn, false); });
+    });
+    drawLines();
+    if (!menu) m.q('#mName').focus();
+  }
+
+  /* ---------- วัตถุดิบ ---------- */
+  function renderIngredients() {
+    var d = S.data;
+    $('main').innerHTML = '<div class="toolbar"><input type="search" id="ingSearch" placeholder="ค้นหาวัตถุดิบ">' +
+      '<button class="btn primary" id="addIng">+ เพิ่มวัตถุดิบ</button></div><div class="list" id="ingList"></div>';
+    var draw = function () {
+      var q = $('ingSearch').value.trim().toLowerCase();
+      var list = d.ingredients.filter(function (i) { return !q || i.name.toLowerCase().indexOf(q) >= 0; });
+      $('ingList').innerHTML = list.length ? list.map(function (i) {
+        return '<div class="item" data-id="' + esc(i.id) + '"><div class="main"><div class="title">' + esc(i.name) +
+          (i.unitCost === null ? '<span class="badge warn">ยังไม่มีราคา</span>' : '') + '</div><div class="sub">' +
+          (i.packSize !== '' && i.packPrice !== '' ? 'บรรจุ ' + money(i.packSize, 0) + ' ' + esc(i.unit) + ' ราคา ' + money(i.packPrice) + ' บาท · ' : '') +
+          'ใช้ใน ' + i.usedIn + ' เมนู</div></div><div class="num"><div>' + unitCost(i.unitCost) + '</div><div class="sub">บาท / ' + esc(i.unit) + '</div></div></div>';
+      }).join('') : '<div class="empty">' + (d.ingredients.length ? 'ไม่พบวัตถุดิบที่ค้นหา' : 'ยังไม่มีวัตถุดิบ') + '</div>';
+    };
+    $('ingSearch').addEventListener('input', draw);
+    $('addIng').addEventListener('click', function () { openIngredient(null, function () { render(); }); });
+    $('ingList').addEventListener('click', function (e) {
+      var it = e.target.closest('.item'); if (!it) return;
+      openIngredient(d.ingredients.filter(function (i) { return i.id === it.getAttribute('data-id'); })[0], function () { render(); });
+    });
+    draw();
+  }
+
+  function openIngredient(ing, onDone) {
+    var m = modal(
+      '<h3>' + (ing ? 'แก้ไขวัตถุดิบ' : 'เพิ่มวัตถุดิบ') + ' · ' + esc(branchName(S.branch)) + '</h3>' +
+      '<div class="row"><label class="f" style="flex:2"><span>ชื่อวัตถุดิบ</span><input type="text" id="iName" maxlength="100" value="' + esc(ing ? ing.name : '') + '"></label>' +
+      '<label class="f"><span>หน่วยที่ใช้ในสูตร</span><input type="text" id="iUnit" maxlength="20" list="unitList" placeholder="ml, g, ชิ้น" value="' + esc(ing ? ing.unit : 'ml') + '"></label></div>' +
+      '<datalist id="unitList"><option>ml</option><option>g</option><option>ชิ้น</option><option>dash</option><option>bsp</option><option>ฟอง</option></datalist>' +
+      '<div class="hint" style="margin-bottom:8px">ใส่ขนาดและราคาต่อขวด/แพ็ก แล้วแอปคิดต้นทุนต่อหน่วยให้ หรือใส่ต้นทุนต่อหน่วยตรงๆ ก็ได้</div>' +
+      '<div class="row"><label class="f"><span>ขนาดบรรจุ (เช่น 700)</span><input type="number" id="iSize" min="0" step="any" value="' + esc(ing ? ing.packSize : '') + '"></label>' +
+      '<label class="f"><span>ราคาต่อบรรจุ (บาท)</span><input type="number" id="iPrice" min="0" step="any" value="' + esc(ing ? ing.packPrice : '') + '"></label>' +
+      '<label class="f"><span>ต้นทุนต่อหน่วย (บาท)</span><input type="number" id="iCost" min="0" step="any" value="' + esc(ing && ing.unitCost !== null ? ing.unitCost : '') + '"></label></div>' +
+      '<div class="err" id="iErr"></div><div class="actions">' + (ing ? '<button class="btn danger" id="iDel">ลบวัตถุดิบ</button>' : '') +
+      '<span class="spacer"></span><button class="btn" data-close>ยกเลิก</button><button class="btn primary" id="iSave">บันทึก</button></div>'
+    );
+    var syncCost = function () {
+      var s = Number(m.q('#iSize').value), p = m.q('#iPrice').value;
+      var auto = s > 0 && p !== '';
+      m.q('#iCost').disabled = auto;
+      if (auto) m.q('#iCost').value = +(Number(p) / s).toFixed(4);
+    };
+    m.q('#iSize').addEventListener('input', syncCost);
+    m.q('#iPrice').addEventListener('input', syncCost);
+    syncCost();
+    m.q('#iSave').addEventListener('click', function () {
+      var btn = this; busy(btn, true); m.q('#iErr').textContent = '';
+      api('api_saveIngredient', {
+        id: ing ? ing.id : '', branch: S.branch, name: m.q('#iName').value, unit: m.q('#iUnit').value,
+        packSize: m.q('#iSize').value, packPrice: m.q('#iPrice').value, unitCost: m.q('#iCost').value
+      }).then(function (res) { S.data = res.data; m.close(); toast('บันทึกวัตถุดิบแล้ว'); onDone(res.id); })
+        .catch(function (err) { m.q('#iErr').textContent = err.message; busy(btn, false); });
+    });
+    if (ing) m.q('#iDel').addEventListener('click', function () {
+      if (!confirm('ลบวัตถุดิบ "' + ing.name + '" ?')) return;
+      var btn = this; busy(btn, true);
+      api('api_deleteIngredient', ing.id).then(function (dd) { S.data = dd; m.close(); toast('ลบวัตถุดิบแล้ว'); onDone(null); })
+        .catch(function (err) { m.q('#iErr').textContent = err.message; busy(btn, false); });
+    });
+    if (!ing) m.q('#iName').focus();
+  }
+
+  /* ---------- ไฟล์ ---------- */
+  function renderFiles() {
+    var d = S.data;
+    $('main').innerHTML =
+      '<h2 class="sec">อัปโหลดไฟล์จากเครื่อง</h2><div class="stat"><div class="row" style="align-items:flex-end">' +
+      '<label class="f" style="margin:0"><span>หมวด</span><select id="fCat">' + S.boot.fileCategories.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="f" style="margin:0;flex:2"><span>เลือกไฟล์ (เลือกได้หลายไฟล์ ไม่เกินไฟล์ละ 10 MB)</span><input type="file" id="fIn" multiple></label>' +
+      '<button class="btn primary" id="fUp" style="flex:0">อัปโหลด</button></div><div class="err" id="fErr"></div></div>' +
+      '<h2 class="sec">ไฟล์ของ' + esc(branchName(S.branch)) + '</h2><div id="fList"></div>';
+    $('fList').innerHTML = d.files.length ? '<div class="tablewrap"><table><thead><tr><th>ชื่อไฟล์</th><th>หมวด</th><th>อัปโหลดโดย</th><th>เมื่อ</th><th></th></tr></thead><tbody>' +
+      d.files.map(function (f) {
+        return '<tr data-id="' + esc(f.id) + '"><td>' + esc(f.name) + '<div class="hint">' + (f.size / 1024).toFixed(0) + ' KB</div></td><td>' + esc(f.category) +
+          '</td><td>' + esc(f.by) + '</td><td>' + esc(f.at) + '</td><td class="r"><button class="btn small" data-k="dl">ดาวน์โหลด</button> ' +
+          '<button class="btn small danger" data-k="rm">ลบ</button></td></tr>';
+      }).join('') + '</tbody></table></div>' : '<div class="empty">ยังไม่มีไฟล์</div>';
+
+    $('fUp').addEventListener('click', function () {
+      var files = Array.prototype.slice.call($('fIn').files), btn = this, cat = $('fCat').value;
+      $('fErr').textContent = '';
+      if (!files.length) { $('fErr').textContent = 'กรุณาเลือกไฟล์'; return; }
+      var big = files.filter(function (f) { return f.size > 10 * 1024 * 1024; })[0];
+      if (big) { $('fErr').textContent = '"' + big.name + '" ใหญ่เกิน 10 MB'; return; }
+      busy(btn, true);
+      var done = 0;
+      files.reduce(function (p, f) {
+        return p.then(function () {
+          btn.textContent = 'กำลังอัปโหลด ' + (done + 1) + '/' + files.length;
+          return fileToBase64(f).then(function (b64) { return api('api_uploadFile', S.branch, cat, f.name, f.type, b64); })
+            .then(function (dd) { S.data = dd; done++; });
+        });
+      }, Promise.resolve()).then(function () { toast('อัปโหลดแล้ว ' + done + ' ไฟล์'); render(); })
+        .catch(function (err) { $('fErr').textContent = err.message + (done ? ' (อัปโหลดสำเร็จแล้ว ' + done + ' ไฟล์)' : ''); btn.textContent = 'อัปโหลด'; busy(btn, false); });
+    });
+    $('fList').addEventListener('click', function (e) {
+      var k = e.target.getAttribute('data-k'); if (!k) return;
+      var id = e.target.closest('tr').getAttribute('data-id'), btn = e.target;
+      var f = d.files.filter(function (x) { return x.id === id; })[0];
+      if (k === 'dl') {
+        busy(btn, true);
+        api('api_downloadFile', id).then(function (r) {
+          var bin = atob(r.base64), arr = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          var url = URL.createObjectURL(new Blob([arr], { type: r.mimeType }));
+          var a = document.createElement('a'); a.href = url; a.download = r.name; document.body.appendChild(a); a.click();
+          setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1000);
+        }).catch(function (err) { toast(err.message); }).then(function () { busy(btn, false); });
+      } else if (k === 'rm') {
+        if (!confirm('ลบไฟล์ "' + f.name + '" ?')) return;
+        busy(btn, true);
+        api('api_deleteFile', id).then(function (dd) { S.data = dd; render(); toast('ลบไฟล์แล้ว'); })
+          .catch(function (err) { toast(err.message); busy(btn, false); });
+      }
+    });
+  }
+
+  /* ---------- สรุปทุกสาขา (เจ้าของ) ---------- */
+  function renderSummary() {
+    $('main').innerHTML = '<div class="loading">กำลังโหลด…</div>';
+    api('api_summary').then(function (s) {
+      var t = s.settings.target;
+      var html = '<h2 class="sec">ภาพรวมแต่ละสาขา (เป้าหมายต้นทุนไม่เกิน ' + pct(t) + ')</h2><div class="stats">' +
+        s.branches.map(function (b) {
+          return '<div class="stat"><div class="k">' + esc(b.name) + '</div><div class="v"><span class="pct ' + pctClass(b.avgCostPct, t) + '">' + pct(b.avgCostPct) + '</span></div>' +
+            '<div class="d">% ต้นทุนเฉลี่ย · ' + b.menuCount + ' เมนู · ' + b.ingredientCount + ' วัตถุดิบ</div>' +
+            '<div class="d">' + [
+              b.overTarget ? '<span class="pct over">เกินเป้า ' + b.overTarget + ' เมนู</span>' : '',
+              b.missingPrice ? 'ขาดราคาวัตถุดิบ ' + b.missingPrice + ' เมนู' : '',
+              b.noSellingPrice ? 'ไม่มีราคาขาย ' + b.noSellingPrice + ' เมนู' : ''
+            ].filter(Boolean).join(' · ') + '</div></div>';
+        }).join('') + '</div>';
+      var menus = s.menus.slice().sort(function (a, b) {
+        var x = a.costPct === null ? -1 : a.costPct, y = b.costPct === null ? -1 : b.costPct; return y - x;
+      });
+      html += '<h2 class="sec">ทุกเมนู เรียงจาก % ต้นทุนสูงสุด</h2><div class="tablewrap"><table><thead><tr><th>เมนู</th><th>สาขา</th><th class="r">ต้นทุนรวม</th><th class="r">ราคาขาย</th><th class="r">% ต้นทุน</th><th class="r">ราคาแนะนำ</th></tr></thead><tbody>' +
+        (menus.length ? menus.map(function (m) {
+          return '<tr><td>' + esc(m.name) + (m.missing.length ? '<span class="badge warn">ขาดราคา ' + m.missing.length + '</span>' : '') + '</td><td>' + esc(branchName(m.branch)) +
+            '</td><td class="r">' + money(m.totalCost) + '</td><td class="r">' + money(m.price, 0) + '</td><td class="r"><span class="pct ' + pctClass(m.costPct, t) + '">' + pct(m.costPct) +
+            '</span></td><td class="r">' + money(m.suggestedPrice, 0) + '</td></tr>';
+        }).join('') : '<tr><td colspan="6" class="hint">ยังไม่มีเมนู</td></tr>') + '</tbody></table></div>';
+      html += '<h2 class="sec">วัตถุดิบชื่อเดียวกันแต่ต้นทุนต่างกันระหว่างสาขา</h2>' +
+        (s.priceCompare.length ? '<div class="tablewrap"><table><thead><tr><th>วัตถุดิบ</th><th>ต้นทุนต่อหน่วยแต่ละสาขา</th></tr></thead><tbody>' +
+          s.priceCompare.map(function (list) {
+            return '<tr><td>' + esc(list[0].name) + ' <span class="hint">(' + esc(list[0].unit) + ')</span></td><td>' +
+              list.map(function (x) { return esc(branchName(x.branch)) + ' ' + unitCost(x.cost); }).join(' · ') + '</td></tr>';
+          }).join('') + '</tbody></table></div>' : '<div class="empty">ไม่มีวัตถุดิบที่ราคาต่างกัน</div>');
+      $('main').innerHTML = html;
+    }).catch(function (err) { $('main').innerHTML = '<div class="empty">' + esc(err.message) + '</div>'; });
+  }
+
+  /* ---------- ถังขยะ (เจ้าของ) ---------- */
+  function renderTrash() {
+    $('main').innerHTML = '<div class="loading">กำลังโหลด…</div>';
+    var TYPE = { menu: 'เมนู', ingredient: 'วัตถุดิบ', file: 'ไฟล์' };
+    var draw = function (items) {
+      $('main').innerHTML = '<h2 class="sec">รายการที่ถูกลบ</h2>' + (items.length ? '<div class="tablewrap"><table><thead><tr><th>รายการ</th><th>ประเภท</th><th>สาขา</th><th>ลบโดย</th><th>เมื่อ</th><th></th></tr></thead><tbody>' +
+        items.map(function (x) {
+          return '<tr><td>' + esc(x.name) + '</td><td>' + TYPE[x.type] + '</td><td>' + esc(branchName(x.branch)) + '</td><td>' + esc(x.by || '') +
+            '</td><td>' + esc(x.at) + '</td><td class="r"><button class="btn small" data-type="' + x.type + '" data-id="' + esc(x.id) + '">กู้คืน</button></td></tr>';
+        }).join('') + '</tbody></table></div>' : '<div class="empty">ถังขยะว่าง</div>');
+    };
+    api('api_trash').then(draw).catch(function (err) { $('main').innerHTML = '<div class="empty">' + esc(err.message) + '</div>'; });
+    $('main').onclick = function (e) {
+      var b = e.target.closest('button[data-id]'); if (!b || S.tab !== 'trash') return;
+      busy(b, true);
+      api('api_restore', b.getAttribute('data-type'), b.getAttribute('data-id')).then(function (items) {
+        draw(items); toast('กู้คืนแล้ว');
+        return api('api_listBranch', S.branch).then(function (dd) { S.data = dd; });
+      }).catch(function (err) { toast(err.message); busy(b, false); });
+    };
+  }
+
+  /* ---------- ประวัติ (เจ้าของ) ---------- */
+  function renderHistory() {
+    $('main').innerHTML = '<div class="loading">กำลังโหลด…</div>';
+    api('api_history').then(function (rows) {
+      $('main').innerHTML = '<h2 class="sec">ประวัติการแก้ไขล่าสุด</h2>' + (rows.length ? '<div class="tablewrap"><table><thead><tr><th>เวลา</th><th>ผู้ใช้</th><th>สาขา</th><th>การกระทำ</th><th>รายการ</th></tr></thead><tbody>' +
+        rows.map(function (r) {
+          return '<tr><td>' + esc(r.at) + '</td><td>' + esc(r.user) + '</td><td>' + esc(branchName(r.branch)) + '</td><td>' + esc(r.action) + '</td><td>' + esc(r.item) + '</td></tr>';
+        }).join('') + '</tbody></table></div>' : '<div class="empty">ยังไม่มีประวัติ</div>');
+    }).catch(function (err) { $('main').innerHTML = '<div class="empty">' + esc(err.message) + '</div>'; });
+  }
+
+  /* ---------- หน้าต่าง ---------- */
+  var openModals = [];
+  function modal(inner) {
+    var el = document.createElement('div');
+    el.className = 'modal';
+    el.innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' + inner + '</div>';
+    $('modalRoot').appendChild(el);
+    var api_ = {
+      el: el,
+      q: function (sel) { return el.querySelector(sel); },
+      close: function () { el.remove(); openModals = openModals.filter(function (x) { return x !== api_; }); }
+    };
+    el.addEventListener('click', function (e) {
+      if (e.target === el || e.target.hasAttribute('data-close')) api_.close();
+    });
+    openModals.push(api_);
+    return api_;
+  }
+  function closeAllModals() { openModals.slice().forEach(function (m) { m.close(); }); }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && openModals.length) openModals[openModals.length - 1].close();
+  });
+
+  /* ---------- เริ่มต้น ---------- */
+  var saved = load('tok');
+  if (saved) {
+    S.token = saved;
+    call('api_bootstrap', saved).then(start).catch(function () { store('tok', null); S.token = null; });
+  }
+})();
+</script>
+</body>
+</html>
